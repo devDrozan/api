@@ -171,9 +171,11 @@ Supported fields:
 
 On Render Free, update the environment value and restart/deploy the **existing** service only after owner approval. This does not require an Android rebuild or EAS update once the new app is installed. Restore the previous value to roll back; clearing it restores bundled defaults. Sleeping Render instances can delay refresh; the mobile client keeps valid cached settings (up to seven days), then uses bundled defaults, and retries on a later foreground visit after an hour. There is no keepalive or polling service. Source changes still need a separately approved backend deployment. No deployment was performed by this setup.
 
-## Web Admin — prepared locally, disabled by default
+## Web Admin — setup and operation
 
-The sibling admin app calls this API with a Supabase Auth bearer token. No calculator login is introduced. Existing Supabase `remittance_rates` remains untouched; admin drafts and snapshots live in new tables. The new source is not deployed to production. The existing migration was applied to `e9-mate-staging` on 23 November 2026 after an absence check; the production migration remains unapplied.
+The sibling admin app calls this API with a Supabase Auth bearer token. No calculator login is introduced. Existing Supabase `remittance_rates` remains untouched; admin drafts and snapshots live in new tables. Admin flags default off for a new installation. The existing migration was applied once to staging on 23 November 2026 and, after explicit owner approval and a fresh absence check, to production during the 24–25 November rollout. Do not rerun it on either configured project.
+
+The approved production API commit `0fc0e6e` is live with both admin flags enabled; the authorized operator uses a local production admin on port 4174. Login, authorization, CORS and unchanged public response baselines passed after activation on 25 November. No rate or content was published during rollout. Public signup is disabled. The following steps describe setup for a new isolated environment; they are not a request to recreate the existing schema. Further infrastructure changes/deployments remain separately approved.
 
 1. In an isolated staging Supabase project, review/apply `supabase/migrations/202611220001_admin.sql`. It creates `admin_members`, `admin_documents`, `admin_history` and a transaction function. RLS is on; anonymous and authenticated browser roles have no table/function privileges. Do not run this against production without owner approval. It is a one-time migration, not a startup script.
 2. Create the operator through the trusted Supabase Auth dashboard, using a strong password. Insert its Auth user UUID into `admin_members` via a trusted SQL console. The dashboard has no membership-management endpoint. Disable public signup if the project does not otherwise need it. Review Auth rate limits/password policy and email settings in staging. Revoke membership by setting `active=false`; each request and mutation rechecks it.
@@ -184,3 +186,47 @@ The sibling admin app calls this API with a Supabase Auth bearer token. No calcu
 Admin routes: `GET /v1/admin/session`, `GET /v1/admin/documents/:kind`, `POST /v1/admin/documents/:kind/draft`, `/publish`, `/rollback`, where kind is `remittance` or `content`. All require live Auth validation and active membership. JSON bodies reject unknown fields, URLs must use HTTPS or an allowlisted internal route, verification times cannot be future dates, rates remain decimal strings, and the 32 KiB body limit/rate limits apply. The API never fetches banner URLs, so this does not create a URL proxy. Existing logging remains disabled. Public endpoints never return drafts/history. `GET /v1/app-content` is additive and returns safe published config with visible, ordered banners; existing schema-1 config clients stay compatible.
 
 Run `npm run typecheck`, `npm test`, `npm run build` and `npm run contract`. Tests include a local embedded PostgreSQL runtime for migration, role/function privilege, stale-version, revoked-admin and history checks; no live database is used. Supabase-specific staging Auth/RLS verification and physical mobile QA remain required. Existing REST schema inspection confirmed remittance table columns but did not expose RLS policy definitions. Supabase Auth validation uses [getUser](https://supabase.com/docs/reference/javascript/auth-getuser); database grants follow [Supabase RLS guidance](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Push notifications — local next-release preparation
+
+Push alerts are separate from in-app Notices. This source adds no end-user login and never uses financial inputs or local records as notification data. Both `PUSH_ENABLED` and `PUSH_DELIVERY_ENABLED` default off. Nothing applies migrations or provisions provider credentials on startup.
+
+Migration order for a new isolated database:
+
+1. `supabase/migrations/202611220001_admin.sql` (existing admin objects; **already applied** in the configured staging and production projects, so do not rerun there).
+2. `supabase/migrations/20261211135805_push_notifications.sql` (**applied once to staging on 29 December 2026, still absent from production per the last audit**). It adds private installations, immutable campaigns, delivery attempts and restricted invoker functions. It does not alter the existing remittance/content/Auth tables. The filename was generated with the official CLI. Inspect object absence before applying the second migration once to an owner-approved staging target; stop on conflicts instead of creating a duplicate schema or dropping objects.
+
+The SQL is verified in isolated PostgreSQL tests. Before a separately approved hosted apply, verify the project identity, RLS and all browser-role grants, run Supabase security advisors and test with real staging Auth. No hosted advisor/migration action is part of this local preparation.
+
+**Current hosted state — 12 December 2026:** the production Render API was deployed before the uncommitted push routes, so `/v1/admin/push` and `/v1/push/installations/register` return `404` there. Both configured Supabase projects have the existing `admin_members` table but no `push_*` tables. The hosted dashboard therefore showed a generic admin error; its "Sending off" and "0 active installations" values were fallback UI state, not data. See `../compliance/push-dashboard-review-2026-12-12.md`. Do not deploy or apply production changes until the staging verification below is complete and separately approved.
+
+Server-only configuration for a future approved staging activation:
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_ENABLED=true` | Existing live-token and active-membership admin authorization |
+| `PUSH_ENABLED=true` | Explicitly enable device registration and campaign drafts with valid storage/project setup |
+| `PUSH_DELIVERY_ENABLED=false` | Keep delivery off until test devices/provider credentials are approved; set true only for that approved environment |
+| `PUSH_PROJECT_ID` | Existing Expo project UUID, matching mobile; use project-specific test builds, never another project's tokens |
+| `EXPO_ACCESS_TOKEN` | Server-only Expo access token; configure Expo enhanced push security before activation |
+
+Keep existing Supabase server credentials and exact admin CORS origins. Never place the Expo access token or a device management secret into the admin bundle, logs, a public environment variable, URLs or Git. No `.env` value is changed by this preparation.
+
+Public capability endpoints: `POST /v1/push/installations/register` and `/revoke`. Registration needs a stable installation UUID, a 256-bit random secret, valid Expo token, locale, platform and matching project ID. The server stores only the management secret's SHA-256 hash, rejects ownership/token takeover and limits requests. Registration confirms the user's opt-in in mobile; these credentials authorize only that installation. Revocation is idempotent and remains available with sending/registration off when storage is configured. Native device tokens are not accepted as Expo tokens.
+
+Admin endpoints: `GET /v1/admin/push`, `POST /v1/admin/push/campaigns`, `POST /v1/admin/push/campaigns/:id/send`, and `POST /v1/admin/push/process`. They reuse live Supabase token validation/active membership; mutating SQL rechecks membership. Plain-text bilingual titles/messages are bounded, unknown fields rejected, and navigation restricted to known internal screens. A saved campaign is immutable. Retrying its UUID with changed content fails; queueing the same campaign twice cannot create duplicate deliveries. The browser receives only summaries and campaign content, never push tokens or secret hashes.
+
+With both gates and the provider configured, the server processes up to 100 claims per five-second cycle. Claims use `FOR UPDATE SKIP LOCKED`, survive restarts and skip opted-out/expired registrations and revoked senders. The dashboard's **Process pending batch** can process one bounded batch when delivery is enabled. Receipts are polled after 15 minutes; ticket acceptance is distinguished from provider acceptance and device arrival is never guaranteed. Definitive HTTP 429 rejection gets bounded exponential retries (five attempts); ambiguous network/provider attempts are marked uncertain and never resent automatically. Stalled claims become uncertain after 15 minutes; unavailable receipts expire after 24 hours. Invalid tokens are deactivated only if they still match the attempted token, preserving token rotations.
+
+New campaigns stop attempting after one hour. Active installations expire after 30 days unless the consenting app refreshes them. Opt-out deletes registration and pending deliveries become ineligible. The worker cleans expired registrations and campaigns/delivery history older than 30 days; cleanup runs while push is enabled even with sending off. Retention cleanup requires a running backend and resumes when a sleeping host wakes. No new external scheduler or keepalive is provisioned. Disable `PUSH_DELIVERY_ENABLED` to stop new send attempts; already transmitted alerts cannot be recalled. Keep the API available for opt-out processing.
+
+First physical-device test: complete the separately approved native integration described in the mobile repository's `next-release/push/README.md`, opt in on a staging device, copy its installation ID into **One test device**, then Save alert → Preview saved alert → Send alert. Verify provider receipts and actual foreground/background/cold-start delivery before any all-device activation. Update privacy/store disclosures before distributing this new data-collection capability. A sleeping Render Free instance delays queue processing; always-on delivery infrastructure requires a separate hosting decision.
+
+
+### Verified staging push database — 29 December 2026
+
+The existing push migration was applied to `inyvbsgzuarmvsxjmppw` after checking for conflicting push tables, sequences and functions. Hosted history is `20261229144602 / push_notifications`. Keep the original source filename and do not rerun it. Three push tables have RLS enabled and no anon/authenticated table privileges. All nine push functions use invoker security and deny both browser roles. Transactional hosted draft/overview/admin-denial checks passed and rolled back all synthetic rows. No delivery was queued.
+
+`render.staging.yaml` prepares an independent Free service using `codex/push-staging`. That branch is proposed and has not been committed or pushed. Verify Render workspace free-hour, bandwidth and build quotas and zero overage spending before provisioning. The existing production service and admin Worker remain live production resources. Do not infer staging from the account subdomain. Staging needs a separate admin origin built from staging public credentials and an approved staging API origin.
+
+Local staging push gates are explicitly false. Enabling draft creation currently also requires a valid staging Expo project UUID. No UUID or provider credential has been invented. Keep delivery false until physical test devices and provider setup are complete. See the workspace compliance report `push-staging-database-2026-12-29.md`.

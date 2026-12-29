@@ -12,8 +12,10 @@ import { Type } from '@sinclair/typebox';
 import { RULES } from './rules.js';
 import { CbmError, CbmQuoteSchema, CbmConversionSchema, createCbmService, convertCbm, type CbmQuote } from './cbm.js';
 import { getRemittanceRate } from './remittance.js';
+import { registerPush, type PushStore } from './push.js';
+import type { PushTransport } from './push-transport.js';
 
-export async function buildServer(options: { exchange?: { quote: (refresh?: boolean) => Promise<Quote> }; cbm?: { quote: (refresh?: boolean) => Promise<CbmQuote> }; now?: () => Date; admin?: AdminStore } = {}) {
+export async function buildServer(options: { exchange?: { quote: (refresh?: boolean) => Promise<Quote> }; cbm?: { quote: (refresh?: boolean) => Promise<CbmQuote> }; now?: () => Date; admin?: AdminStore; push?: { store?: PushStore; transport?: PushTransport; worker?: boolean } } = {}) {
   const remoteConfig = configuredRemoteConfig();
   const admin = options.admin ?? ((process.env.ADMIN_ENABLED === 'true' || process.env.ADMIN_PUBLIC_CONTENT_ENABLED === 'true') ? createAdminStore() : undefined);
   const published = async (kind: 'content' | 'remittance') => {
@@ -77,6 +79,7 @@ export async function buildServer(options: { exchange?: { quote: (refresh?: bool
   }
 });
   await registerAdmin(server, admin);
+  await registerPush(server, admin, options.push);
   server.get('/health', { schema: { operationId: 'health' } }, async () => ({ status: 'ok', service: 'e9-severance-api' }));
   server.get('/v1/mobile-config', { schema: { operationId: 'getMobileConfig', response: { 200: RemoteConfigSchema } } }, async () => {
     try { return (await published('content') as Content | null)?.config ?? remoteConfig; } catch { return remoteConfig; }

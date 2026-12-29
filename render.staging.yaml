@@ -1,0 +1,39 @@
+# Separate staging service. Review workspace quotas before provisioning.
+# This branch must be published with separate owner approval first.
+services:
+  - type: web
+    name: e9-mate-api-staging
+    runtime: docker
+    repo: https://github.com/devDrozan/api
+    branch: codex/push-staging
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: SUPABASE_URL
+        value: https://inyvbsgzuarmvsxjmppw.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ADMIN_ENABLED
+        value: "true"
+      - key: ADMIN_PUBLIC_CONTENT_ENABLED
+        value: "false"
+      - key: PUSH_ENABLED
+        value: "false"
+      - key: PUSH_DELIVERY_ENABLED
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: http://127.0.0.1:5174
+      - key: TRUSTED_PROXIES
+        value: ""
+      - key: EXCHANGE_RATE_ACCESS_APPROVED
+        value: "false"

@@ -8973,6 +8973,1396 @@
         }
       }
     },
+    "/v1/push/installations/register": {
+      "post": {
+        "operationId": "registerPushInstallation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "installationId",
+                  "secret",
+                  "token",
+                  "locale",
+                  "platform",
+                  "projectId"
+                ],
+                "properties": {
+                  "installationId": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  },
+                  "secret": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "token": {
+                    "pattern": "^(ExpoPushToken|ExponentPushToken)\\[[A-Za-z0-9_-]{10,200}\\]$",
+                    "type": "string"
+                  },
+                  "locale": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "en"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "my"
+                        ]
+                      }
+                    ]
+                  },
+                  "platform": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "android"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "ios"
+                        ]
+                      }
+                    ]
+                  },
+                  "projectId": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/push/installations/revoke": {
+      "post": {
+        "operationId": "revokePushInstallation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "installationId",
+                  "secret"
+                ],
+                "properties": {
+                  "installationId": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  },
+                  "secret": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/push": {
+      "get": {
+        "operationId": "getAdminPush",
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "enabled",
+                    "deliveryEnabled",
+                    "recipients",
+                    "campaigns"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "deliveryEnabled": {
+                      "type": "boolean"
+                    },
+                    "recipients": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "campaigns": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "payload",
+                          "audience",
+                          "testInstallationId",
+                          "status",
+                          "actor",
+                          "createdAt",
+                          "queuedAt",
+                          "queuedBy",
+                          "counts"
+                        ],
+                        "properties": {
+                          "id": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "payload": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body",
+                              "route"
+                            ],
+                            "properties": {
+                              "title": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "route": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/notices"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/exchange"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance/guide"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/insurance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/salary"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/expenses"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "audience": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "all"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "test"
+                                ]
+                              }
+                            ]
+                          },
+                          "testInstallationId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "draft"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "queued"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "complete"
+                                ]
+                              }
+                            ]
+                          },
+                          "actor": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "queuedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "queuedBy": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "counts": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "pending",
+                              "sending",
+                              "ticket",
+                              "accepted",
+                              "error",
+                              "unknown",
+                              "skipped"
+                            ],
+                            "properties": {
+                              "pending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "sending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "ticket": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "accepted": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "error": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unknown": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "skipped": {
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/push/campaigns": {
+      "post": {
+        "operationId": "createPushCampaign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "id",
+                  "payload",
+                  "audience"
+                ],
+                "properties": {
+                  "id": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  },
+                  "payload": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "title",
+                      "body",
+                      "route"
+                    ],
+                    "properties": {
+                      "title": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "en",
+                          "my"
+                        ],
+                        "properties": {
+                          "en": {
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "type": "string"
+                          },
+                          "my": {
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "body": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "en",
+                          "my"
+                        ],
+                        "properties": {
+                          "en": {
+                            "minLength": 1,
+                            "maxLength": 400,
+                            "type": "string"
+                          },
+                          "my": {
+                            "minLength": 1,
+                            "maxLength": 400,
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "route": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/notices"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/exchange"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/severance"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/severance/guide"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/insurance"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/salary"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "/expenses"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "audience": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "all"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "test"
+                        ]
+                      }
+                    ]
+                  },
+                  "testInstallationId": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "enabled",
+                    "deliveryEnabled",
+                    "recipients",
+                    "campaigns"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "deliveryEnabled": {
+                      "type": "boolean"
+                    },
+                    "recipients": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "campaigns": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "payload",
+                          "audience",
+                          "testInstallationId",
+                          "status",
+                          "actor",
+                          "createdAt",
+                          "queuedAt",
+                          "queuedBy",
+                          "counts"
+                        ],
+                        "properties": {
+                          "id": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "payload": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body",
+                              "route"
+                            ],
+                            "properties": {
+                              "title": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "route": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/notices"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/exchange"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance/guide"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/insurance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/salary"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/expenses"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "audience": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "all"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "test"
+                                ]
+                              }
+                            ]
+                          },
+                          "testInstallationId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "draft"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "queued"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "complete"
+                                ]
+                              }
+                            ]
+                          },
+                          "actor": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "queuedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "queuedBy": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "counts": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "pending",
+                              "sending",
+                              "ticket",
+                              "accepted",
+                              "error",
+                              "unknown",
+                              "skipped"
+                            ],
+                            "properties": {
+                              "pending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "sending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "ticket": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "accepted": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "error": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unknown": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "skipped": {
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/push/campaigns/{id}/send": {
+      "post": {
+        "operationId": "sendPushCampaign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "enabled",
+                    "deliveryEnabled",
+                    "recipients",
+                    "campaigns"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "deliveryEnabled": {
+                      "type": "boolean"
+                    },
+                    "recipients": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "campaigns": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "payload",
+                          "audience",
+                          "testInstallationId",
+                          "status",
+                          "actor",
+                          "createdAt",
+                          "queuedAt",
+                          "queuedBy",
+                          "counts"
+                        ],
+                        "properties": {
+                          "id": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "payload": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body",
+                              "route"
+                            ],
+                            "properties": {
+                              "title": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "route": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/notices"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/exchange"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance/guide"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/insurance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/salary"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/expenses"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "audience": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "all"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "test"
+                                ]
+                              }
+                            ]
+                          },
+                          "testInstallationId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "draft"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "queued"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "complete"
+                                ]
+                              }
+                            ]
+                          },
+                          "actor": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "queuedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "queuedBy": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "counts": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "pending",
+                              "sending",
+                              "ticket",
+                              "accepted",
+                              "error",
+                              "unknown",
+                              "skipped"
+                            ],
+                            "properties": {
+                              "pending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "sending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "ticket": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "accepted": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "error": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unknown": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "skipped": {
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/push/process": {
+      "post": {
+        "operationId": "processPushQueue",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "enabled",
+                    "deliveryEnabled",
+                    "recipients",
+                    "campaigns"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "deliveryEnabled": {
+                      "type": "boolean"
+                    },
+                    "recipients": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "campaigns": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "payload",
+                          "audience",
+                          "testInstallationId",
+                          "status",
+                          "actor",
+                          "createdAt",
+                          "queuedAt",
+                          "queuedBy",
+                          "counts"
+                        ],
+                        "properties": {
+                          "id": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "payload": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "title",
+                              "body",
+                              "route"
+                            ],
+                            "properties": {
+                              "title": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 80,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "en",
+                                  "my"
+                                ],
+                                "properties": {
+                                  "en": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  },
+                                  "my": {
+                                    "minLength": 1,
+                                    "maxLength": 400,
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "route": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/notices"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/exchange"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/severance/guide"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/insurance"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/salary"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "/expenses"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "audience": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "all"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "test"
+                                ]
+                              }
+                            ]
+                          },
+                          "testInstallationId": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "draft"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "queued"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "complete"
+                                ]
+                              }
+                            ]
+                          },
+                          "actor": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "queuedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "queuedBy": {
+                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "counts": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "pending",
+                              "sending",
+                              "ticket",
+                              "accepted",
+                              "error",
+                              "unknown",
+                              "skipped"
+                            ],
+                            "properties": {
+                              "pending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "sending": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "ticket": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "accepted": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "error": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "unknown": {
+                                "minimum": 0,
+                                "type": "integer"
+                              },
+                              "skipped": {
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health",
